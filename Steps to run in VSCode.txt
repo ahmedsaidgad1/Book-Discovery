@@ -1,0 +1,25 @@
+copy and past each step
+
+Step 1 
+
+$env:Jwt__Key = "BookDiscovery-Local-Secret-Key-2026-Change-Me!"
+
+step 2 
+
+$env:Admin__Email = "admin@example.com"
+
+step 3 "make sure the path is correct in your pc"
+
+dotnet run --project ".\backend\BookDiscovery.Api\BookDiscovery.Api.csproj"
+
+step 4  "make sure the path is correct in your pc" 
+
+cd "D:\My_GitHub\Book Discovery\frontend"
+
+step 5 
+
+npm install
+
+step 6 
+
+npm run dev
