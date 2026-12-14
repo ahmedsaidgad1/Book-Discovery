@@ -1,68 +1,121 @@
 # Book Discovery
 
-A bilingual book-discovery web app for exploring books, rating and reviewing titles, and managing a personal reading list. The interface supports Arabic/English, right-to-left layout, and light/dark themes.
+A bilingual full-stack web application that helps readers discover books, explore a catalogue, rate and review titles, and organize a personal reading list. The interface supports Arabic and English, right-to-left (RTL) layout, and light/dark themes.
 
-> **Project status:** Educational MVP. Local functionality has been exercised during development, but the manual checklist below should be rerun before presenting a release as fully tested. Database schema migrations and production hardening remain future work.
+> **Project status:** Educational MVP. The application is intended for local development and demonstration. Production readiness is not claimed.
 
 ## Features
 
-- Register and sign in with JWT-based authentication
-- Browse and search the book catalogue
-- View book descriptions and reading/preview links
+- User registration and sign-in using JWT authentication
+- Browse, search, and view book details
+- Filter books by genre through the API
 - Rate books from 1 to 5 stars
-- Write and edit a review for a book
-- Manage a personal reading list with **Want to read**, **Reading**, and **Finished** statuses
-- Save preferred genres and receive interest-aware recommendations
-- Restrict book creation to administrators
-- Switch between Arabic and English, with RTL support
-- Toggle light/dark theme
+- Write or update a review for a book
+- Manage a personal reading list with three statuses: **Want to read**, **Reading**, and **Finished**
+- View book recommendations
+- Choose genre interests for filtering recommendations during the current frontend session
+- Allow administrators to add books to the catalogue
+- Switch between Arabic and English, including RTL layout
+- Switch between light and dark themes
+- Open external reading or preview links when provided for a book
 
-## Tech stack
+### Current limitations
 
-- **Backend:** C#, .NET 8, ASP.NET Core Web API
-- **Data:** Entity Framework Core, SQL Server
-- **Authentication:** JWT bearer authentication
-- **Frontend:** React 18, Vite
-- **API exploration:** Swagger/OpenAPI in development
+- Genre selections made through the current frontend are session-only and reset after a page refresh. Although the API includes endpoints for reader interests, the frontend does not currently persist those selections.
+- Reader profiles, following, and community features are planned ideas, not implemented features in this MVP.
+- Reading links may lead to a preview or search page; the application does not host or distribute copyrighted books.
+- The database is initialized using `EnsureCreated()` and startup SQL. A complete, versioned EF Core migration workflow has not yet been established.
+
+## Technology Stack
+
+| Area | Technology |
+| --- | --- |
+| Backend | C#, .NET 8, ASP.NET Core Web API |
+| ORM | Entity Framework Core 8 |
+| Database | Microsoft SQL Server |
+| Authentication | JWT Bearer Authentication |
+| Frontend | React 18 |
+| Frontend tooling | Vite 6 |
+| API documentation | Swagger / OpenAPI |
+
+## Project Structure
+
+```text
+Book-Discovery/
+├── backend/
+│   └── BookDiscovery.Api/
+│       ├── Controllers/
+│       ├── Data/
+│       ├── Models/
+│       ├── Services/
+│       ├── Properties/
+│       ├── Program.cs
+│       ├── appsettings.json
+│       └── BookDiscovery.Api.csproj
+├── frontend/
+│   ├── src/
+│   │   ├── main.jsx
+│   │   └── style.css
+│   ├── index.html
+│   └── package.json
+├── docs/
+│   └── PORTFOLIO_CHECKLIST.md
+├── .gitignore
+└── README.md
+```
 
 ## Requirements
 
-Install the following before running locally:
+Install the following:
 
 - [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
-- [Node.js 20 or newer](https://nodejs.org/)
-- SQL Server Express (the default connection string targets `.\SQLEXPRESS`) or another SQL Server instance
+- [Node.js 20 or later](https://nodejs.org/)
+- SQL Server Express, or another accessible SQL Server instance
 
-## Run locally (Windows PowerShell)
+The default database connection targets the local SQL Server Express instance `.\\SQLEXPRESS`.
 
-Run commands from the repository root unless a step says otherwise.
+## Getting Started
 
-### 1. Configure the API
-
-The API intentionally refuses to start without a JWT signing key of at least 32 UTF-8 bytes. Set a **local development-only** key in the current PowerShell session; use a unique secret stored in a secret manager/environment variable for any shared or deployed environment.
+### 1. Clone the repository
 
 ```powershell
-$env:Jwt__Key = "Local-Development-Only-Key-Replace-With-Your-Own-32-Bytes-Minimum"
+git clone https://github.com/ahmedsaidgad1/Book-Discovery.git
+cd Book-Discovery
 ```
 
-This environment variable is temporary for the current PowerShell session. Do not commit real secrets to Git.
+### 2. Configure the backend
 
-The default SQL Server connection is configured in `backend/BookDiscovery.Api/appsettings.json` for `.\SQLEXPRESS` and database `BookDiscoveryDb`. If your SQL Server instance differs, set `ConnectionStrings__DefaultConnection` in the environment before starting the API.
+The API requires a JWT signing key containing at least 32 UTF-8 bytes. Set a unique development key in PowerShell before starting the API:
 
-### 2. Start the backend
+```powershell
+$env:Jwt__Key = "Replace-With-Your-Own-Unique-Development-Key-At-Least-32-Bytes"
+```
 
-Open a PowerShell terminal at the repository root:
+Do not commit real secrets, tokens, or production credentials to Git.
+
+The default SQL Server connection string is in `backend/BookDiscovery.Api/appsettings.json`. If your SQL Server instance is different, set `ConnectionStrings__DefaultConnection` to the appropriate connection string.
+
+To configure the administrator account, set `Admin__Email` to the email address that should receive the Admin role in generated JWTs.
+
+### 3. Run the backend
+
+From the repository root:
 
 ```powershell
 dotnet restore .\backend\BookDiscovery.Api\BookDiscovery.Api.csproj
 dotnet run --project .\backend\BookDiscovery.Api\BookDiscovery.Api.csproj
 ```
 
-Keep this terminal running. Open the Swagger page at the API address printed in the terminal, followed by `/swagger`. The frontend is configured to use `http://localhost:5080` by default; if the API starts on another port, set `VITE_API_URL` for the frontend to that API base URL.
+The configured development URL is:
 
-### 3. Start the frontend
+- API: [http://localhost:5080](http://localhost:5080)
+- Swagger UI: [http://localhost:5080/swagger](http://localhost:5080/swagger)
 
-Open a **second** PowerShell terminal:
+Keep the backend terminal running.
+
+### 4. Run the frontend
+
+Open a second terminal:
 
 ```powershell
 cd frontend
@@ -70,50 +123,62 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (normally [http://localhost:5173](http://localhost:5173)).
+Open the Vite development URL:
 
-## Configuration reference
+[http://localhost:5173](http://localhost:5173)
 
-| Setting | Purpose |
+The frontend uses `http://localhost:5080` as its default API URL. To use another API address, define `VITE_API_URL` before starting the frontend.
+
+## Configuration Reference
+
+| Variable | Purpose |
 | --- | --- |
-| `Jwt__Key` | Required JWT signing secret (at least 32 UTF-8 bytes) |
-| `Admin__Email` | Email address granted the administrator role |
+| `Jwt__Key` | Required JWT signing key (minimum 32 UTF-8 bytes) |
+| `Admin__Email` | Email address granted the Admin role in generated tokens |
 | `ConnectionStrings__DefaultConnection` | SQL Server connection string |
 | `VITE_API_URL` | Backend API base URL used by the frontend |
 
-Use environment variables or a secret manager for secrets and deployment-specific settings. Never commit real credentials, tokens, or database passwords.
+Use environment variables or a secret manager for secrets and deployment-specific settings.
 
-## Database notes
+## Database Notes
 
-The current app uses `EnsureCreated()` for initial setup and contains startup SQL for the `BookReviews` table and book reading links. This is a development convenience, not a versioned schema migration workflow. The existing local database may already contain data; back it up before any schema changes. Do not run `Update-Database` against an existing database until a migration baseline has been reviewed and verified against the actual schema.
+On startup, the API uses EF Core's `EnsureCreated()` and additional SQL statements to prepare required tables/columns and initial book/genre data. This is a development-oriented setup, not a complete database migration strategy.
 
-## Reading links and copyright
+If you already have a local database containing data, back it up before making schema changes. Do not run migration commands against an existing database until its schema and migration baseline have been reviewed.
 
-Reading links may open a preview, search page, publisher, or library rather than a downloadable full text. The app should not imply a book is freely downloadable unless the source explicitly confirms lawful access. Availability depends on the rights holder and region.
+## Manual Smoke-Test Checklist
 
-## Manual smoke-test checklist
+Before presenting a new release or demo, verify the following against the current version:
 
 - [ ] Register a test account and sign in
-- [ ] Search for a title and browse the catalogue
-- [ ] Add a book to the reading list, refresh, and confirm it persists
-- [ ] Change a reading-list status and remove an item
-- [ ] Save genre interests and confirm recommendations update
-- [ ] Open a book reading/preview link
-- [ ] Create a review, refresh, and verify it persists
-- [ ] Edit the same review and confirm it is not duplicated
-- [ ] Rate a book and verify the displayed rating/count
-- [ ] Switch language and theme; check a narrow/mobile viewport
-- [ ] Verify a non-admin user cannot create books
-- [ ] Verify the API refuses to start when the JWT key is missing or too short
+- [ ] Browse the catalogue and search for a book or author
+- [ ] Open a book and follow its reading/preview link
+- [ ] Add a book to the reading list
+- [ ] Change a reading-list status and remove a book
+- [ ] Rate a book and confirm the displayed rating
+- [ ] Write a review, edit it, and confirm it is not duplicated
+- [ ] View recommendations and try genre filtering
+- [ ] Switch between Arabic and English and verify RTL layout
+- [ ] Switch between light and dark themes
+- [ ] Verify that a non-admin account cannot add books
+- [ ] Verify that the API refuses to start when the JWT key is missing or too short
 
-## Roadmap
+## Documentation
 
-- Introduce a safe, versioned EF Core migration workflow for existing databases
+See [docs/PORTFOLIO_CHECKLIST.md](docs/PORTFOLIO_CHECKLIST.md) for demo preparation, recommended screenshots, and portfolio guidance.
+
+## Future Improvements
+
+- Persist reader genre interests through the frontend
+- Establish a safe, versioned EF Core migration workflow
 - Add automated backend and frontend tests
-- Add rate limiting, account recovery/email verification, moderation/reporting, and privacy controls
-- Add structured logging and deployment-specific configuration
-- Capture current screenshots and document the API endpoints
+- Add account recovery and email verification
+- Improve moderation, privacy controls, and API rate limiting
+- Add reader profiles and community features
+- Prepare deployment-specific configuration and production hosting
 
-## For reviewers
+## For Reviewers
 
-This repository demonstrates a full-stack learning project with a React frontend, ASP.NET Core API, SQL Server persistence, authentication, and book-related user workflows. Setup and smoke-test instructions are provided above. Production readiness is not claimed.
+Book Discovery is a full-stack educational project demonstrating a React frontend integrated with an ASP.NET Core Web API and SQL Server. It includes authentication, book catalogue workflows, ratings, reviews, reading lists, recommendations, and bilingual UI support.
+
+The setup instructions and smoke-test checklist are provided to help reviewers run and evaluate the current MVP.
